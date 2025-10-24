@@ -1,0 +1,820 @@
+<html lang="zh-CN"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>视觉传达 · 个人介绍（云海插画风 + 流星星辰）</title>
+  <meta name="description" content="视觉传达设计学生的个人介绍页：关于我 / 技能 / 经历 / 精选作品 / 联系方式。云海插画风 + 流星星辰。">
+  <style>
+    :root{
+      --sky-top:#bfe8ff;      /* 天空顶部 */
+      --sky-mid:#77c2f1;      /* 渐变中部 */
+      --sky-bottom:#1b537a;   /* 天空底部 */
+      --panel:rgba(255,255,255,.78); /* 卡片底 */
+      --panel-strong:rgba(255,255,255,.94);
+      --text:#18334a;         /* 主文字（深蓝）*/
+      --muted:#4f6b83;        /* 次文字 */
+      --brand:#4db6ff;        /* 品牌高光蓝 - 用于标题 */
+      --accent:#ffd7ec;       /* 柔粉点缀 */
+      --radius:18px;          /* 卡片圆角 */
+      --shadow:0 10px 28px rgba(10,40,70,.18);
+      --inner:inset 0 1px 0 rgba(255,255,255,.6), inset 0 -1px 0 rgba(10,40,70,.06);
+      --g-border:1px solid rgba(255,255,255,.92);
+    }
+
+    html,body{height:100%; scroll-behavior: smooth;} /* 添加平滑滚动 */
+    body{
+      margin:0; color:var(--text); font-family:-apple-system,Segoe UI,Roboto,Inter,Helvetica,Arial,"PingFang SC","Microsoft YaHei",sans-serif;
+      background: linear-gradient(180deg,var(--sky-top) 0%, var(--sky-mid) 40%, var(--sky-bottom) 100%);
+      background-attachment: fixed;
+      /* 流星鼠标光标 */
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M12 2L4 12h6v8l8-8h-6z'/%3E%3C/svg%3E") 0 24, auto;
+    }
+    /* 交互元素上的光标调整 */
+    a, button, .btn, .card {
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffd7ec' d='M12 2L4 12h6v8l8-8h-6z'/%3E%3C/svg%3E") 0 24, pointer;
+    }
+    /* 轻噪点，让底色更“画布感” */
+    body::after{
+      content:""; position:fixed; inset:0; pointer-events:none; z-index:-3;
+      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><filter id="n"><feTurbulence baseFrequency="0.8" numOctaves="2" seed="3"/></filter><rect width="100%" height="100%" filter="url(%23n)" opacity="0.04"/></svg>');
+      background-size: 220px 220px; mix-blend-mode: soft-light;
+    }
+
+    /* ======== 星辰画布（流星+星点） ======== */
+    #stars-canvas{ position:fixed; inset:0; z-index:-2; width:100vw; height:100vh; display:block; }
+
+    .container{width:min(1180px,92vw); margin:0 auto;}
+
+    /* 导航栏 */
+    .nav {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      padding: 15px 0;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .nav a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 18px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      transition: all 0.3s ease;
+    }
+    .nav a:hover {
+      background: rgba(255,255,255,0.5);
+      transform: translateY(-2px);
+    }
+
+    /* 顶部：标题区域 */
+    .hero{ position:relative; padding:60px 0 20px; text-align:center; }
+    .hero h1{
+      margin:14px 0 6px; 
+      font-size:clamp(40px,8vw,72px); 
+      letter-spacing:.5px; 
+      text-shadow:0 2px 10px rgba(255,255,255,.6);
+      color:var(--brand); 
+      font-weight:800;
+    } 
+    .hero p{margin:0; color:var(--text); font-size:clamp(18px,3vw,24px);}
+    .hero .cta{margin-top:20px; display:flex; justify-content:center; gap:10px; flex-wrap:wrap}
+    .btn{ display:inline-flex; align-items:center; gap:8px; padding:12px 20px; border-radius:999px; border:1px solid rgba(255,255,255,.9); background:var(--panel-strong); box-shadow:var(--shadow); font-weight:700; color:var(--text); transition: all 0.3s ease; font-size:16px; }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(10,40,70,.22); }
+
+    /* 通用卡片与标题 */
+    section{padding:34px 0}
+    .panel{ background:var(--panel); border:var(--g-border); border-radius:var(--radius); box-shadow:var(--shadow); }
+    .section-title{position:relative; text-align:center; margin:0 0 30px; font-weight:800; letter-spacing:1px; color:#fff; text-shadow:0 1px 0 rgba(0,0,0,.08); font-size: 32px;} 
+    .section-title .spark{position:absolute; width:18px; height:18px; top:-6px;}
+    .section-title .s-left{left:calc(50% - 120px)}
+    .section-title .s-right{left:calc(50% + 102px)}
+
+    /* 关于我 */
+    .about{ display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+    .about .card{ padding:18px; }
+    .avatar{ border-radius:16px; overflow:hidden; border:var(--g-border); box-shadow:var(--shadow); background:#e6f2ff; aspect-ratio:1/1; }
+    .avatar img{width:100%; height:100%; object-fit:cover; display:block}
+
+    /* 技能与工具 */
+    .chips{ display:flex; flex-wrap:wrap; gap:10px; }
+    .chip{ padding:8px 12px; border-radius:999px; border:1px solid rgba(255,255,255,.9); background:var(--panel-strong); box-shadow:var(--inner); font-weight:700; transition: all 0.2s ease; }
+    .chip:hover { transform: scale(1.05); background: rgba(255,255,255,0.98); }
+    .stack{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+    .stack .item{ background:var(--panel); border:var(--g-border); border-radius:12px; padding:15px 10px; text-align:center; box-shadow:var(--shadow); transition: all 0.3s ease; }
+    .stack .item:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(10,40,70,.2); }
+
+    /* 经历时间线 */
+    .timeline{ border-left:2px solid rgba(255,255,255,.9); padding-left:16px; margin-left:6px; display:grid; gap:24px; }
+    .time-item{ position:relative; transition: all 0.3s ease; padding: 15px 20px; border-radius: 8px; }
+    .time-item:hover { background: rgba(255,255,255,0.3); transform: translateX(5px); }
+    .time-item::before{ content:""; position:absolute; left:-11px; top:24px; width:10px; height:10px; border-radius:999px; background:#fff; box-shadow:0 0 10px #fff; }
+    .time-content h3 { margin: 0 0 5px 0; }
+    .time-content p { margin: 8px 0 0 0; color:var(--muted); line-height: 1.6; }
+
+    /* 精选作品 */
+    .works-intro {
+      text-align: center;
+      margin-bottom: 30px;
+      max-width: 800px;
+      margin-left: auto;
+      margin-right: auto;
+      padding: 0 20px;
+    }
+    .cards{display: flex; flex-direction: column; gap: 30px;}
+    .card{
+      display: flex;
+      background:var(--panel);
+      border:var(--g-border);
+      border-radius:var(--radius);
+      overflow:hidden;
+      box-shadow:var(--shadow);
+      transition: all 0.3s ease;
+    }
+    @media (max-width: 768px) {
+      .card {
+        flex-direction: column;
+      }
+    }
+    .card:hover { transform: translateY(-5px); box-shadow: 0 15px 35px rgba(10,40,70,.25); }
+    .card .media{
+      flex: 0 0 350px;
+      background:#dfefff;
+      overflow:hidden;
+    }
+    @media (max-width: 768px) {
+      .card .media {
+        flex: 0 0 250px;
+      }
+    }
+    .card img{width:100%; height:100%; object-fit:cover; display:block; transition: transform 0.5s ease;}
+    .card:hover img { transform: scale(1.05); }
+    .card .content {
+      flex: 1;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+    }
+    .card .meta{
+      display:flex; 
+      align-items:center; 
+      justify-content:space-between;
+      margin-bottom: 15px;
+      border-bottom: 1px solid rgba(255,255,255,0.5);
+      padding-bottom: 10px;
+    }
+    .card .description {
+      flex: 1;
+      line-height: 1.7;
+      color: var(--text);
+    }
+    .pill{font-size:12px; padding:4px 8px; border-radius:999px; border:1px solid rgba(255,255,255,.9); background:var(--panel-strong); box-shadow:var(--inner)}
+
+    /* 作品模态框 */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(20, 40, 70, 0.85);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    .modal.active {
+      display: flex;
+      animation: fadeIn 0.3s ease;
+    }
+    .modal-content {
+      background: var(--panel-strong);
+      border-radius: var(--radius);
+      max-width: 900px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+      animation: scaleIn 0.3s ease;
+    }
+    .modal-close {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: rgba(255,255,255,0.8);
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 20px;
+      z-index: 10;
+      box-shadow: var(--shadow);
+    }
+    .modal-body {
+      padding: 20px;
+    }
+    .modal-image {
+      width: 100%;
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+    .modal-details h3 {
+      margin: 0 0 15px 0;
+      font-size: 24px;
+    }
+    .modal-details .project-info {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 20px;
+      color:var(--muted);
+    }
+    .modal-details .project-description {
+      line-height: 1.6;
+      font-size: 16px;
+    }
+    
+    /* 文字逐个弹出动画相关样式 */
+    .char-animation {
+      opacity: 0;
+      transform: translateY(10px);
+      display: inline-block;
+      animation: popIn 0.3s forwards;
+    }
+    
+    @keyframes popIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes scaleIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* 联系方式 */
+    .contact{ display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+    .info{ padding:20px; }
+
+    /* 页脚 */
+    footer{color:#e6f4ff; text-align:center; padding:28px 0 60px}
+
+    /* 响应式 */
+    @media (max-width: 980px){ 
+      .about{grid-template-columns:1fr} 
+      .contact{grid-template-columns:1fr} 
+      .stack{grid-template-columns:repeat(2,1fr);}
+    }
+    @media (max-width:620px){ 
+      .stack{grid-template-columns:1fr;}
+      .modal-content { width: 95%; }
+      .hero h1{font-size:clamp(32px,8vw,56px);}
+      .nav {
+        gap: 15px;
+      }
+      .nav a {
+        font-size: 16px;
+      }
+    }
+
+    /* 图片放大查看样式 */
+    .image-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.9);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 2000;
+      cursor: zoom-out;
+    }
+    .image-modal.active {
+      display: flex;
+      animation: fadeIn 0.3s ease;
+    }
+    .image-modal img {
+      max-width: 90%;
+      max-height: 90%;
+      object-fit: contain;
+      transition: transform 0.3s ease;
+    }
+    .image-modal.active img {
+      animation: scaleIn 0.3s ease;
+    }
+
+    /* 名字放大变色动画 */
+    @keyframes nameHighlight {
+      0% { transform: scale(1); color:var(--brand); }
+      50% { transform: scale(1.1); color: #66ccff; text-shadow: 0 0 15px rgba(102, 204, 255, 0.5); }
+      100% { transform: scale(1); color:var(--brand); }
+    }
+    .name-highlight {
+      display: inline-block;
+      animation: nameHighlight 2s ease-in-out;
+    }
+  </style>
+</head>
+<body>
+  <!-- ⭐ 背景：流星星辰粒子（艺术风格，不眩晕） -->
+  <canvas id="stars-canvas" aria-hidden="true"></canvas>
+
+  <header class="container hero">
+    <h1 id="name">易瑜 · 视觉传达设计</h1>
+    <p id="tagline">品牌系统 / 包装结构 / UI &amp; 动效 · 面向真实场景的视觉解决方案。</p>
+    
+    <!-- 导航栏 -->
+    <nav class="nav">
+      <a href="#skills">技能与工具</a>
+      <a href="#experience">经历</a>
+      <a href="#works">精选作品</a>
+      <a href="#contact">联系我</a>
+    </nav>
+    
+    <div class="cta">
+      <a class="btn" href="#contact">联系我</a>
+      <a class="btn" href="assets/resume.pdf" download="">下载简历</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 技能与工具 -->
+    <section id="skills">
+      <h2 class="section-title"><span class="spark s-left" aria-hidden="true"></span>技能与工具<span class="spark s-right" aria-hidden="true"></span></h2>
+      <div class="panel" style="padding: 20px;">
+        <div class="stack">
+          <div class="item">Adobe （Ps / Ai / Id）<br><small style="color: var(--muted);">熟练掌握平面设计全流程</small></div>
+          <div class="item">Figma / FigJam<br><small style="color: var(--muted);">UI设计与原型制作</small></div>
+          <div class="item">C4D / 基础渲染<br><small style="color: var(--muted);">3D建模与材质表现</small></div>
+          <div class="item">印刷工艺（专色/烫金/击凸）<br><small style="color: var(--muted);">了解各类印刷工艺与落地</small></div>
+          <div class="item">设计令牌（Design Tokens）<br><small style="color: var(--muted);">设计系统与规范制定</small></div>
+          <div class="item">前端协作（组件|标注）<br><small style="color: var(--muted);">与开发团队高效配合</small></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 经历时间线 -->
+    <section id="experience">
+      <h2 class="section-title"><span class="spark s-left" aria-hidden="true"></span>经历<span class="spark s-right" aria-hidden="true"></span></h2>
+      <div class="panel" style="padding:25px;">
+        <div class="timeline">
+          <div class="time-item">
+            <div class="time-content">
+              <h3>2022.09 - 2026.06（预计）</h3>
+              <strong>本科 · 视觉传达设计</strong>
+              <p>就读于湖南某高校视觉传达设计专业，GPA 3.8/4.0，专业排名前5%。主修品牌设计、包装设计、UI/UX设计等课程，获得校级一等奖学金3次，校级优秀学生称号2次。在学习期间，专注于将理论知识与实践相结合，参与多个实际项目的设计与执行。</p>
+            </div>
+          </div>
+          <div class="time-item">
+            <div class="time-content">
+              <h3>2024.07 - 2024.09</h3>
+              <strong>实习 · 品牌设计助理 @ 芒果品牌设计工作室</strong>
+              <p>参与3个商业品牌项目的视觉识别系统设计，负责标志优化、辅助图形设计及物料应用规范制定；协助完成2个包装设计项目的打样跟进与工艺确认；整理并优化品牌设计规范文档5份。通过实习，深入了解了商业设计的流程与客户沟通技巧。</p>
+            </div>
+          </div>
+          <div class="time-item">
+            <div class="time-content">
+              <h3>2023.11 - 2023.12</h3>
+              <strong>比赛 · 第15届全国大学生视觉设计大赛</strong>
+              <p>以"城市记忆"为主题的信息可视化设计获得全国优秀奖，作品通过图形化方式呈现了长沙城市变迁的关键节点与文化脉络，探索了数据可视化在历史叙事中的应用。作品被收录于大赛优秀作品集，并在多个设计平台展出。</p>
+            </div>
+          </div>
+          <div class="time-item">
+            <div class="time-content">
+              <h3>2023.03 - 至今</h3>
+              <strong>校园 · 设计协会副会长</strong>
+              <p>组织设计工作坊6场，邀请行业设计师开展讲座4次；带领团队完成校园文化周边设计3套，包括文创产品、活动物料等；负责协会公众号的视觉设计与内容编辑。通过这些活动，提升了团队管理能力和设计项目统筹能力。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 精选作品 -->
+    <section id="works">
+      <h2 class="section-title"><span class="spark s-left" aria-hidden="true"></span>精选作品<span class="spark s-right" aria-hidden="true"></span></h2>
+      
+      <div class="works-intro">
+        <p>以下是我近年来的代表性作品，涵盖品牌设计、包装设计和UI动效等多个领域，每个作品都体现了我对设计问题的思考和解决方案。</p>
+      </div>
+      
+      <div class="cards">
+        <article class="card" data-id="1">
+          <div class="media"><img src="images/redot-brand.jpg" alt="品牌系统 · ReDot" class="zoomable"></div>
+          <div class="content">
+            <div class="meta"><strong>品牌系统 · ReDot</strong><span class="pill">Brand</span></div>
+            <div class="description">
+              <p>为一家新锐咖啡品牌设计的完整视觉识别系统。品牌核心理念是"重新定义日常"，标志设计采用简约的圆点与线条组合，传达品牌的现代感与亲和力。</p>
+              <p>系统包含标志规范、色彩系统、辅助图形、包装应用和空间导视等，通过一致性的设计语言强化品牌记忆点。特别在辅助图形中融入了咖啡滴落的动态元素，使静态设计中蕴含流动感。</p>
+              <p>设计过程中进行了多次用户测试，确保品牌形象在不同受众群体中都能传递出一致的价值主张。</p>
+            </div>
+          </div>
+        </article>
+        
+        <article class="card" data-id="2">
+          <div class="media"><img src="images/fragrance-packaging.jpg" alt="包装结构 · 香氛礼盒" class="zoomable"></div>
+          <div class="content">
+            <div class="meta"><strong>包装结构 · 香氛礼盒</strong><span class="pill">Package</span></div>
+            <div class="description">
+              <p>为小众香氛品牌设计的节日限定礼盒包装，突破了传统香氛包装的设计思路，将重点放在结构创新与感官体验的结合上。</p>
+              <p>采用磁吸式双层结构，打开时呈现渐变式展开效果，给用户带来惊喜体验。材质上选用环保再生纸与烫金工艺结合，营造轻奢感的同时兼顾可持续理念。</p>
+              <p>包装内部采用星空主题的内衬设计，与香氛"夜曲"系列的概念相呼应。特别设计了可重复使用的收纳结构，延长包装生命周期。该设计帮助品牌在节日季销量提升35%。</p>
+            </div>
+          </div>
+        </article>
+        
+        <article class="card" data-id="3">
+          <div class="media"><img src="images/fintech-app.jpg" alt="界面与动效 · FinTech App" class="zoomable"></div>
+          <div class="content">
+            <div class="meta"><strong>界面与动效 · FinTech App</strong><span class="pill">UI/Motion</span></div>
+            <div class="description">
+              <p>为年轻用户群体设计的个人财务管理应用界面，设计理念是"让理财变得轻松有趣"。通过柔和的色彩系统、直观的数据可视化和微交互提升用户体验。</p>
+              <p>界面采用卡片式布局，信息层级清晰，重点数据突出显示。动效设计遵循物理规律，在数据更新、页面切换时提供自然流畅的过渡效果。</p>
+              <p>特别设计了"财务健康度"可视化模块，将复杂的财务数据转化为易懂的视觉图表。该设计在学校毕业设计展中获得"最佳交互设计奖"，并被一家金融科技公司采纳进行进一步开发。</p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 作品模态框 -->
+    <div class="modal" id="work-modal">
+      <div class="modal-content">
+        <button class="modal-close">×</button>
+        <img class="modal-image" id="modal-img" src="" alt="作品大图">
+        <div class="modal-body" id="modal-details">
+          <!-- 作品详情将通过JS动态填充 -->
+        </div>
+      </div>
+    </div>
+
+    <!-- 图片放大查看模态框 -->
+    <div class="image-modal" id="image-modal">
+      <img src="" alt="放大图片">
+    </div>
+
+    <!-- 联系方式 -->
+    <section id="contact">
+      <h2 class="section-title"><span class="spark s-left" aria-hidden="true"></span>联系我<span class="spark s-right" aria-hidden="true"></span></h2>
+      <div class="contact">
+        <div class="panel info">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; align-items:center;">
+            <div>
+              <div style="font-weight:700;">📧 邮箱</div>
+              <div id="mailText" style="color:var(--muted)">yiyu @example.com</div>
+            </div>
+            <button class="btn" id="copyMail">复制邮箱</button>
+            <div>
+              <div style="font-weight:700;">📍 城市</div>
+              <div style="color:var(--muted)">中国 湖南</div>
+            </div>
+            <div>
+              <div style="font-weight:700;">🕘 响应</div>
+              <div style="color:var(--muted)">工作日 10:00–18:00</div>
+            </div>
+          </div>
+        </div>
+        <div class="panel info">
+          <div style="font-weight:700; margin-bottom:6px;">合作方向</div>
+          <div style="color:var(--muted); line-height: 1.6;">品牌项目 / 包装方案 / UI 组件 / 插画风格化 / 信息可视化</div>
+          <div style="margin-top:15px;"><a class="btn" href="assets/resume.pdf" download="">下载简历 PDF</a></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; color:#eaf6ff">
+      <small>© <span id="year"></span> 易瑜</small>
+      <small>视觉传达 · 个人介绍 · 云海插画风</small>
+    </div>
+  </footer>
+
+  <!-- 星星闪烁（SVG 矢量） & 流星星辰粒子 & 自检测试 -->
+  <script>
+    // 年份
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // 复制邮箱
+    (function(){ const btn = document.getElementById('copyMail'); const mail = document.getElementById('mailText'); if(!btn||!mail) return; btn.addEventListener('click', async ()=>{ try{ await navigator.clipboard.writeText(mail.textContent.trim()); btn.textContent='已复制'; setTimeout(()=>btn.textContent='复制邮箱', 1200); }catch(e){ alert('复制失败，请手动选择文本复制。'); } }); })();
+
+    // 在所有 .section-title 中注入两个小星星（闪烁）
+    const starsvg = '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 1.5l2.2 5.3 5.8 1-4.2 4 1 5.9-4.8-2.7-4.8 2.7 1-5.9-4.2-4 5.8-1L12 1.5z" stroke="white" stroke-width="1.2" fill="white" opacity="0.95"/></svg>';
+    document.querySelectorAll('.section-title .spark').forEach((el,i)=>{
+      el.innerHTML = starsvg; el.style.opacity = .85; el.style.filter = 'drop-shadow(0 0 6px rgba(255,255,255,.7))';
+      const delay = i*0.6 + (Math.random()*0.6);
+      el.animate([
+        { transform:'scale(0.8)', opacity:.6 },
+        { transform:'scale(1.1)', opacity:1 },
+        { transform:'scale(0.85)', opacity:.75 }
+      ], { duration: 2200, delay, iterations: Infinity, easing: 'ease-in-out' });
+    });
+
+    // 作品数据
+    const worksData = [
+      {
+        id: 1,
+        title: "品牌系统 · ReDot",
+        category: "Brand",
+        image: "images/redot-brand.jpg",
+        client: "课程项目",
+        year: "2024",
+        description: "为一家新锐咖啡品牌设计的完整视觉识别系统。品牌核心理念是“重新定义日常”，标志设计采用简约的圆点与线条组合，传达品牌的现代感与亲和力。系统包含标志规范、色彩系统、辅助图形、包装应用和空间导视等，通过一致性的设计语言强化品牌记忆点。特别在辅助图形中融入了咖啡滴落的动态元素，使静态设计中蕴含流动感。"
+      },
+      {
+        id: 2,
+        title: "包装结构 · 香氛礼盒",
+        category: "Package",
+        image: "images/fragrance-packaging.jpg",
+        client: "商业合作",
+        year: "2024",
+        description: "为小众香氛品牌设计的节日限定礼盒包装。设计重点在于结构创新与感官体验的结合，采用磁吸式双层结构，打开时呈现渐变式展开效果。材质上选用环保再生纸与烫金工艺结合，营造轻奢感的同时兼顾可持续理念。包装内部采用星空主题的内衬设计，与香氛“夜曲”系列的概念相呼应。特别设计了可重复使用的收纳结构，延长包装生命周期。该设计帮助品牌在节日季销量提升35%。"
+      },
+      {
+        id: 3,
+        title: "界面与动效 · FinTech App",
+        category: "UI/Motion",
+        image: "images/fintech-app.jpg",
+        client: "毕业设计",
+        year: "2025",
+        description: "为年轻用户群体设计的个人财务管理应用界面。设计理念是“让理财变得轻松有趣”，通过柔和的色彩系统、直观的数据可视化和微交互提升用户体验。界面采用卡片式布局，信息层级清晰，重点数据突出显示。动效设计遵循物理规律，在数据更新、页面切换时提供自然流畅的过渡效果。特别设计了“财务健康度”可视化模块，将复杂的财务数据转化为易懂的视觉图表。该设计在学校毕业设计展中获得“最佳交互设计奖”。"
+      }
+    ];
+
+    // 文字逐个弹出效果函数
+    function animateText(element, text, delay = 30) {
+      element.textContent = ''; // 清空现有内容
+      
+      // 将文本拆分为字符数组
+      const characters = text.split('');
+      
+      // 逐个添加字符并应用动画
+      characters.forEach((char, index) => {
+        setTimeout(() => {
+          const span = document.createElement('span');
+          span.className = 'char-animation';
+          span.style.animationDelay = `${index * 0.03}s`;
+          span.textContent = char;
+          element.appendChild(span);
+        }, index * delay);
+      });
+    }
+
+    // 作品模态框交互
+    const modal = document.getElementById('work-modal');
+    const modalImg = document.getElementById('modal-img');
+    const modalDetails = document.getElementById('modal-details');
+    const closeBtn = document.querySelector('.modal-close');
+    const cards = document.querySelectorAll('.card');
+
+    // 打开模态框
+    cards.forEach(card => {
+      card.addEventListener('click', () => {
+        const id = parseInt(card.getAttribute('data-id'));
+        const work = worksData.find(item => item.id === id);
+        
+        if (work) {
+          modalImg.src = work.image;
+          modalImg.alt = work.title;
+          
+          // 创建详情结构但不填充描述文本
+          modalDetails.innerHTML = `
+            <div class="modal-details">
+              <h3>${work.title}</h3>
+              <div class="project-info">
+                <span>客户: ${work.client}</span>
+                <span>年份: ${work.year}</span>
+                <span>类别: ${work.category}</span>
+              </div>
+              <div class="project-description" id="animated-description">
+                <!-- 这里将通过JS动态填充并应用动画 -->
+              </div>
+            </div>
+          `;
+          
+          modal.classList.add('active');
+          document.body.style.overflow = 'hidden'; // 防止背景滚动
+          
+          // 等待模态框加载完成后再执行文字动画
+          setTimeout(() => {
+            const descriptionElement = document.getElementById('animated-description');
+            animateText(descriptionElement, work.description);
+          }, 300);
+        }
+      });
+    });
+
+    // 关闭模态框
+    function closeModal() {
+      modal.classList.remove('active');
+      document.body.style.overflow = ''; // 恢复滚动
+    }
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        closeModal();
+      }
+    });
+
+    // 按ESC键关闭模态框
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.classList.contains('active')) {
+        closeModal();
+      }
+    });
+
+    // 图片放大查看功能
+    const imageModal = document.getElementById('image-modal');
+    const imageModalImg = imageModal.querySelector('img');
+    const zoomableImages = document.querySelectorAll('.zoomable');
+
+    // 打开图片放大查看
+    zoomableImages.forEach(img => {
+      img.addEventListener('click', (e) => {
+        e.stopPropagation(); // 阻止事件冒泡到卡片
+        imageModalImg.src = img.src;
+        imageModalImg.alt = img.alt;
+        imageModal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      });
+    });
+
+    // 关闭图片放大查看
+    function closeImageModal() {
+      imageModal.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    imageModal.addEventListener('click', closeImageModal);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && imageModal.classList.contains('active')) {
+        closeImageModal();
+      }
+    });
+
+    // 名字放大变色效果
+    const nameElement = document.getElementById('name');
+    const nameText = nameElement.textContent;
+    
+    // 将名字文本转换为span元素，以便添加动画类
+    nameElement.innerHTML = `<span>${nameText}</span>`;
+    const nameSpan = nameElement.querySelector('span');
+    
+    // 页面加载时触发一次动画
+    window.addEventListener('load', () => {
+      nameSpan.classList.add('name-highlight');
+      
+      // 动画结束后移除类，以便可以再次触发
+      nameSpan.addEventListener('animationend', () => {
+        nameSpan.classList.remove('name-highlight');
+      });
+    });
+    
+    // 点击名字时也触发动画
+    nameElement.addEventListener('click', () => {
+      nameSpan.classList.add('name-highlight');
+    });
+
+    // ==================== 背景：流星星辰粒子（性能友好、不眩晕） ====================
+    (function initStarfield(){
+      const canvas = document.getElementById('stars-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const DPR = Math.max(1, Math.min(window.devicePixelRatio || 1, 2));
+      let W = 0, H = 0; let running = true;
+      const stars = []; const meteors = [];
+
+      // 可调参数
+      const DENSITY = 0.00022;     // 星点密度（每像素）
+      const MIN = 180, MAX = 800;  // 星点数量上下限
+      const TWINKLE = 0.25;        // 闪烁幅度
+      const METEOR_CHANCE = 0.007; // 每帧生成概率（~每2-5秒落一颗）
+
+      function resize(){
+        const vw = Math.max(1, window.innerWidth);
+        const vh = Math.max(1, window.innerHeight);
+        W = canvas.width  = Math.floor(vw * DPR);
+        H = canvas.height = Math.floor(vh * DPR);
+        canvas.style.width = vw + 'px';
+        canvas.style.height = vh + 'px';
+        // 重置星点
+        const count = Math.max(MIN, Math.min(MAX, Math.round(vw * vh * DENSITY)));
+        stars.length = 0;
+        for (let i=0;i<count;i++){
+          const depth = Math.random()*0.9 + 0.1; // 0.1~1（越小越近）
+          stars.push({
+            x: Math.random()*W,
+            y: Math.random()*H,
+            r: (0.6 + (1-depth)*1.8) * DPR,
+            a: 0.5 + 0.5*(1-depth),
+            tw: Math.random()*Math.PI*2,
+            spx: (Math.random()-.5)*0.05*DPR,
+            spy: (0.02 + (1-depth)*0.08) * DPR,
+            depth
+          });
+        }
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      function spawnMeteor(){
+        // 从上方或右上方切入，斜向掠过
+        const fromRight = Math.random() < 0.5;
+        const startX = fromRight ? W + 80*DPR : Math.random()*W*0.6;
+        const startY = Math.random()*H*0.2 - 40*DPR;
+        const speed = (1.8 + Math.random()*1.6) * DPR; // 速度适中
+        const angle = fromRight ? Math.PI*0.78 : Math.PI*0.62; // 45°~60° 之间
+        meteors.push({
+          x:startX, y:startY, vx: -Math.cos(angle)*speed, vy: Math.sin(angle)*speed,
+          life: 0, maxLife: 120 + Math.random()*80, len: 180*DPR
+        });
+      }
+
+      function step(){
+        if (!running) return;
+        // 背景轻透明，叠加拖影
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = 'rgba(20,40,70,0.28)';
+        ctx.fillRect(0,0,W,H);
+
+        // 星点
+        ctx.globalCompositeOperation = 'lighter';
+        const t = performance.now()*0.0012;
+        for (let i=0;i<stars.length;i++){
+          const s = stars[i];
+          s.x += s.spx; s.y += s.spy; // 慢速下落
+          if (s.x < 0) s.x += W; if (s.x > W) s.x -= W;
+          if (s.y < 0) s.y += H; if (s.y > H) s.y -= H;
+          const tw = 1 - TWINKLE*0.5 + TWINKLE*Math.sin(t*2 + s.tw);
+          const a = Math.min(1, s.a * tw);
+          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+          const tint = s.x / W; // 淡淡的冷暖变化
+          const R = 235 + 5*(1-tint), G = 241 - 20*tint, B = 252 - 5*tint;
+          ctx.fillStyle = `rgba(${R|0},${G|0},${B|0},${a})`;
+          ctx.fill();
+        }
+
+        // 随机生成流星
+        if (Math.random() < METEOR_CHANCE && meteors.length < 3) spawnMeteor();
+
+        // 流星绘制（带拖尾）
+        for (let i=meteors.length-1; i>=0; i--){
+          const m = meteors[i];
+          m.x += m.vx; m.y += m.vy; m.life++;
+          ctx.save();
+          const ang = Math.atan2(m.vy, m.vx);
+          ctx.translate(m.x, m.y); ctx.rotate(ang);
+          const grd = ctx.createLinearGradient(0,0,-m.len,0);
+          grd.addColorStop(0,'rgba(255,255,255,0.95)');
+          grd.addColorStop(0.15,'rgba(255,255,255,0.85)');
+          grd.addColorStop(1,'rgba(255,255,255,0)');
+          ctx.strokeStyle = grd; ctx.lineWidth = 2.2*DPR; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-m.len,0); ctx.stroke();
+          // 头部微光
+          ctx.beginPath(); ctx.arc(0,0,1.6*DPR,0,Math.PI*2); ctx.fillStyle='rgba(255,255,255,0.95)'; ctx.fill();
+          ctx.restore();
+          if (m.life > m.maxLife || m.x < -100*DPR || m.y > H+100*DPR){ meteors.splice(i,1); }
+        }
+
+        window.__STAR_FRAMES = (window.__STAR_FRAMES||0)+1;
+        requestAnimationFrame(step);
+      }
+      step();
+
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+      function applyReduce(){ running = !reduce.matches; if (running) step(); }
+      reduce.addEventListener('change', applyReduce); applyReduce();
+    })();
+
+    // ==================== 自检测试 ====================
+    (function selftest(){
+      const tests = [];
+      function check(name, cond){ tests.push({name, pass: !!cond}); }
+      check('导航栏存在', document.querySelector('.nav') !== null);
+      check('技能与工具模块存在', document.getElementById('skills') !== null);
+      check('经历模块存在', document.getElementById('experience') !== null);
+      check('精选作品模块存在', document.getElementById('works') !== null);
+      check('联系我模块存在', document.getElementById('contact') !== null);
+      check('精选作品有描述', document.querySelectorAll('.card .description').length > 0);
+      setTimeout(()=>{
+        check('星空帧计数>30', (window.__STAR_FRAMES||0) > 30);
+        const ok = tests.every(t=>t.pass);
+        console.log('%c[自检] 个人介绍页：' + (ok?'通过 ✅':'有异常 ❌'), 'color:' + (ok?'#0a7d0a':'#b00020'));
+        tests.forEach(t=>console.log(' -', t.name, t.pass?'OK':'FAIL'));
+      }, 2200);
+    })();
+  </script>
+</body></html>
